@@ -136,7 +136,7 @@ grep -v -E 'gbkey "rRNA"|gbkey "tRNA"|product "ribosomal RNA"|product "transfer 
 ````
 
 ````
-rsync -av -e 'ssh -i mariana.rozor -p 53841' \
+rsync -av -e 'ssh -i /home/marianarozor/mariana.rozor.pem -p 53841' \
 mariana.rozor@loginpub-hpc.urosario.edu.co:/home/mariana.rozor/data/toxo/genomas/toxo_TGA4_sin_rRNA_tRNA.gtf \
 /home/marianarozor/toxo_dexseq/archivos/
 ````
