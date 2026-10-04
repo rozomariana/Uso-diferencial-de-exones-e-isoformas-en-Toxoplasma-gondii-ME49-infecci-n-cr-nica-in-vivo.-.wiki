@@ -34,7 +34,7 @@ pip install HTSeq
 
 ````
 library(Rsamtools)
-base <- "C:/Users/Mariana Rozo/toxo_dexseq/archivos"
+base <- "/home/marianarozor/toxo_dexseq/archivos"
 for (trat in c("28DPI","90DPI","120DPI")) {
   dir_bams <- file.path(base,trat,"mapeo_only_toxo","mapeo_final_toxo")
   bams <- list.files(dir_bams,pattern="Aligned.sortedByCoord.out.bam$",full.names=TRUE)
@@ -79,4 +79,13 @@ for (trat in c("28DPI","120DPI")) {
     system2(python,args=c(file.path(DEXSEQ_SCRIPTS,"dexseq_count.py"),"-p","yes","-s","no",shQuote(flattened),shQuote(bam),shQuote(salida)))
   }
 }
+````
+## Análisis y graficos R studio
+
+````
+cp toxo_TGA4_sin_rRNA_tRNA.flattened.gff "/mnt/c/Users/Mariana Rozo/Downloads/proyecto_toxo/Expresion de exones/"
+````
+
+````
+cp -r /home/marianarozor/toxo_dexseq/conteos/* "/mnt/c/Users/Mariana Rozo/Downloads/proyecto_toxo/Expresion de exones/"
 ````
