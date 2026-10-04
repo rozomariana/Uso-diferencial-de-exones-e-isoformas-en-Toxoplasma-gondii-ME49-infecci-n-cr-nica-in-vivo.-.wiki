@@ -76,6 +76,13 @@ done
 
 ## Extracción de reads mapeados solo al genoma de Toxoplasma gondii
 
+####FALTA PASAR ESTO AL GITHUB
+OBTENER SOLO LO DE TOXO FATQ
+VAN A QUEDA R EN:
+/home/mariana.rozor/data/toxo/proyecto/archivos/28DPI/mapeo_only_toxo/toxo_fastq/
+/home/mariana.rozor/data/toxo/proyecto/archivos/90DPI/mapeo_only_toxo/toxo_fastq/
+/home/mariana.rozor/data/toxo/proyecto/archivos/120DPI/mapeo_only_toxo/toxo_fastq/
+
 
 ````
 nano index_toxo.sh
@@ -105,3 +112,28 @@ STAR \
     --sjdbOverhang 125 \
     --genomeSAindexNbases 11
 ````
+
+
+
+MAPEO 2,.
+
+
+
+
+
+## CONTEOS RSEM:
+mkdir -p ~/perl_rsem
+cp /usr/share/perl5/vendor_perl/Env.pm ~/perl_rsem/
+srun --pty bash --noprofile --norc
+module purge
+module load rsem/1.3.3
+export PERL5LIB="$HOME/perl_rsem"
+perl -MEnv -e 'print $INC{"Env.pm"},"\n"'
+rsem-prepare-reference --help
+dir_bam <- file.path(base,"120DPI","mapeo_only_toxo","mapeo_final_toxo")
+bams <- list.files(dir_bam, pattern="_namesorted\\.bam$", full.names=TRUE)
+for (bam in bams) {
+  prefix <- sub("_namesorted\\.bam$","",basename(bam))
+  salida <- file.path(conteos,paste0(prefix,"_counts.txt"))
+  system2(python,args=c(file.path(DEXSEQ_SCRIPTS,"dexseq_count.py"),"-p","yes","-s","no",shQuote(flattened),shQuote(bam),shQuote(salida)))
+}
