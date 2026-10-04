@@ -154,6 +154,8 @@ done
 
 ````
 
+```nohup bash descargasfastq.sh &```
+
 ### **Descomprimir todo.**
 
 ````gunzip */*/*.fastq.gz````
