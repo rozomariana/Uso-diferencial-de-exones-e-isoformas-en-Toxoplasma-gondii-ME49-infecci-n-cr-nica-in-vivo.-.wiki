@@ -1,0 +1,107 @@
+## Indexación Genoma Dual
+````
+nano index_genoma.sh
+````
+````
+#!/bin/bash
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH --mem=50G
+#SBATCH -t 5-12:00:00
+#SBATCH -o salida_index_final.out
+#SBATCH -e error_index_final.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load star/2.7.10b
+dir_ini=$(pwd)
+dir_index="${dir_ini}/STAR_index_dual_clean"
+mkdir -p "$dir_index"
+STAR \
+    --runThreadN 8 \
+    --runMode genomeGenerate \
+    --genomeDir "$dir_index" \
+    --genomeFastaFiles "${dir_ini}/dual_genome.fa" \
+    --sjdbGTFfile "${dir_ini}/dual_annotation_clean.gtf" \
+    --sjdbOverhang 125
+````
+## Indexación Genoma Toxoplasma gondii (MGA)
+
+## MAPEO STAR 
+````
+#!/bin/bash
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH --mem=45G
+#SBATCH -t 8-00:00:00
+#SBATCH -o salida_mapeo_star.out
+#SBATCH -e error_mapeo_star.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load star/2.7.10b
+dir_ini="/home/mariana.rozor/data/toxo/proyecto/archivos"
+dir_genoma_index="/home/mariana.rozor/data/toxo/genomas/STAR_index_dual_clean"
+tratamientos=("28DPI" "120DPI" "90DPI")
+
+for trat in "${tratamientos[@]}"; do
+    outdir="${dir_ini}/${trat}/mapeos"
+    mkdir -p "$outdir"
+
+    for dir_muestra in "${dir_ini}/${trat}"/muestra*/; do
+        muestra_nombre=$(basename "$dir_muestra")
+
+        r1=$(ls "${dir_muestra}fastqconcatenado"/*_R1_paired.fastq.gz 2>/dev/null | head -n1)
+        r2=$(ls "${dir_muestra}fastqconcatenado"/*_R2_paired.fastq.gz 2>/dev/null | head -n1)
+        prefix=$(basename "$r1" "_R1_paired.fastq.gz")
+
+        if [ -n "$r1" ] && [ -n "$r2" ]; then
+            STAR \
+                --runThreadN 8 \
+                --genomeDir "$dir_genoma_index" \
+                --readFilesIn "$r1" "$r2" \
+                --readFilesCommand zcat \
+                --outFileNamePrefix "${outdir}/${prefix}_" \
+                --outSAMtype BAM SortedByCoordinate \
+                --twopassMode Basic \
+                --outFilterScoreMinOverLread 0.3 \
+                --outFilterMatchNminOverLread 0.3 \
+                --outFilterMultimapNmax 1
+        fi
+    done
+done
+````
+
+## Extracción de reads mapeados solo al genoma de Toxoplasma gondii
+
+
+````
+nano index_toxo.sh
+````
+````
+#!/bin/bash
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH --mem=50G
+#SBATCH -t 5-12:00:00
+#SBATCH -o salida_index_toxo.out
+#SBATCH -e error_index_toxo.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load star/2.7.10b
+dir_genomas="/home/mariana.rozor/data/toxo/genomas"
+dir_index="${dir_genomas}/STAR_index_toxo_clean"
+mkdir -p "$dir_index"
+STAR \
+    --runThreadN 8 \
+    --runMode genomeGenerate \
+    --genomeDir "$dir_index" \
+    --genomeFastaFiles "${dir_genomas}/toxo_limpio.fa" \
+    --sjdbGTFfile "${dir_genomas}/toxo_limpio.gtf" \
+    --sjdbOverhang 125 \
+    --genomeSAindexNbases 11
+````
