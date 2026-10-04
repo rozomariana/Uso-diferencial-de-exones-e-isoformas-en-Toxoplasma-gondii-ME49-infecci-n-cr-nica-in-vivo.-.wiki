@@ -66,3 +66,17 @@ system2(python, args=c(
   shQuote(flattened)
 ))
 ````
+
+
+````
+for (trat in c("28DPI","120DPI")) {
+  dir_bam <- file.path(base,trat,"mapeo_only_toxo","mapeo_final_toxo")
+  bams <- list.files(dir_bam, pattern="_namesorted\\.bam$", full.names=TRUE)
+
+  for (bam in bams) {
+    prefix <- sub("_namesorted\\.bam$","",basename(bam))
+    salida <- file.path(conteos,paste0(prefix,"_counts.txt"))
+    system2(python,args=c(file.path(DEXSEQ_SCRIPTS,"dexseq_count.py"),"-p","yes","-s","no",shQuote(flattened),shQuote(bam),shQuote(salida)))
+  }
+}
+````
