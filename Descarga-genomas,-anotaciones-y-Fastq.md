@@ -46,8 +46,7 @@ gunzip *.gz
 
 ## Descarga de fastq por cada condición 28 DPI, 90 DPI y 120 DPI.
 
-Dirección inicial: /home/bio.pt/data/marianarozor
-
+Dirección inicial: /home/mariana.rozor/data/toxo/
 ### Configuración de la estructura de directorios
 
 ```bash
