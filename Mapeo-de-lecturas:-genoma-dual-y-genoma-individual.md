@@ -248,56 +248,7 @@ awk 'NR==FNR{e[$1]=1;next} {g="";r=""; if(match($9,/gene_id "([^"]+)"/,a)) g=a[1
 
 ### Mapeo 3 para obtener archivos adecuados para el análisis de isoformas (use toxo_merge_final.gtf)
 ````
-nano mapeo3.sh
-````
 
-#!/bin/bash
-#SBATCH -p dev
-#SBATCH -N 1
-#SBATCH -n 8
-#SBATCH -t 5-12:00:00
-#SBATCH --mem=45G
-#SBATCH -o salida_mapeo3_isoformas.out
-#SBATCH -e error_mapeo3_isoformas.err
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co
-#SBATCH --mail-type=ALL
-
-module purge
-module load star/2.7.10b
-dir="/home/mariana.rozor/data/toxo/proyecto/archivos"
-dir_index="/home/mariana.rozor/data/toxo/genomas/STAR_index_toxo_isoformas"
-
-for trat in 28DPI 90DPI 120DPI; do
-
-    dir_fastq="${dir}/${trat}/mapeo_only_toxo/toxo_fastq"
-    dir_out="${dir}/${trat}/mapeo3final_isoformas"
-
-    mkdir -p "$dir_out"
-
-    for r1 in "${dir_fastq}"/*_toxo_r1.fastq.gz; do
-
-        [ -f "$r1" ] || continue
-
-        prefix=$(basename "$r1" "_toxo_r1.fastq.gz")
-        r2="${dir_fastq}/${prefix}_toxo_r2.fastq.gz"
-
-        [ -f "$r2" ] || continue
-
-        STAR \
-            --runThreadN 8 \
-            --genomeDir "$dir_index" \
-            --readFilesIn "$r1" "$r2" \
-            --readFilesCommand zcat \
-            --outFileNamePrefix "${dir_out}/${prefix}_" \
-            --outSAMtype BAM SortedByCoordinate \
-            --quantMode TranscriptomeSAM \
-            --twopassMode Basic \
-            --outFilterScoreMinOverLread 0.3 \
-            --outFilterMatchNminOverLread 0.3 \
-            --outFilterMultimapNmax 1
-
-    done
-done
 
 
 ````
