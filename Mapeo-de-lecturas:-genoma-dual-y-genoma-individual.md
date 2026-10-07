@@ -115,12 +115,67 @@ STAR \
 
 
 
-MAPEO 2,.
+### MAPEO 2. solo contra genoma de Toxoplasma gondii
+
+````
+nano mapeo2toxo.sh
+````
+
+`````
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH -t 5-12:00:00
+#SBATCH --mem=45G
+#SBATCH -o salida_mapeo_final_toxo.out
+#SBATCH -e error_mapeo_final_toxo.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load star/2.7.10b
+
+dir_raiz="/home/mariana.rozor/data/toxo/proyecto/archivos"
+dir_index_toxo="/home/mariana.rozor/data/toxo/genomas/STAR_index_toxo_clean"
+
+for trat in 28DPI 90DPI 120DPI; do
+
+    dir_fastq="${dir_raiz}/${trat}/mapeo_only_toxo/toxo_fastq"
+    dir_out="${dir_raiz}/${trat}/mapeo_only_toxo/mapeo_final_toxo"
+
+    [ ! -d "$dir_fastq" ] && continue
+    mkdir -p "$dir_out"
+
+    for r1 in "${dir_fastq}"/*_toxo_r1.fastq.gz; do
+        [ ! -f "$r1" ] && continue
+
+        prefix=$(basename "$r1" "_toxo_r1.fastq.gz")
+        r2="${dir_fastq}/${prefix}_toxo_r2.fastq.gz"
+
+        [ ! -f "$r2" ] && continue
+
+        STAR \
+            --runThreadN 8 \
+            --genomeDir "$dir_index_toxo" \
+            --readFilesIn "$r1" "$r2" \
+            --readFilesCommand zcat \
+            --outFileNamePrefix "${dir_out}/${prefix}_" \
+            --outSAMtype BAM SortedByCoordinate \
+            --quantMode TranscriptomeSAM \
+            --twopassMode Basic \
+            --outFilterScoreMinOverLread 0.3 \
+            --outFilterMatchNminOverLread 0.3 \
+            --outFilterMultimapNmax 1
+    done
+done
+
+``````
 
 
+**DE LO ANTERIOR LOS BAM SE USARON PARA ANALISIS DIFERENCIAL DE EXONES Y NUEVAMNETE LOS Aligned.sortedByCoord.out.bam POR MUESTRA SE USARON PARA CREAR UNA NUEVA ANOTACION GTF QUE INCLUYA GTF CON VARIAS ISOFROMAS POR GENES ARCHIVO IMPORTANTE PARA ANALIS DIFERNCIAL DE ISOFORMAS.**
 
 
 ### Strigie
+
 ````
 awk 'BEGIN{FS=OFS="\t"}
 /^#/ {print; next}
@@ -128,9 +183,11 @@ awk 'BEGIN{FS=OFS="\t"}
     print
 }' toxo_limpio.gtf > toxo_limpio_stringtie.gtf
 ````
+
 ````
 nano stringtie.sh
-
+````
+````
 CODIGO:
 
 
@@ -146,13 +203,15 @@ CODIGO:
 ````
 
 
-#CONTEOS RSEM PARA ISOFROMAS
-````
+### CONTEOS RSEM PARA ISOFROMAS
+``````
 
 
 ``````
 
-## CONTEOS RSEM:
+## CONTEOS RSEM DEBO CAMBIARKO COMO HALLA QUEDADO:
+
+``````
 mkdir -p ~/perl_rsem
 cp /usr/share/perl5/vendor_perl/Env.pm ~/perl_rsem/
 srun --pty bash --noprofile --norc
@@ -168,3 +227,4 @@ for (bam in bams) {
   salida <- file.path(conteos,paste0(prefix,"_counts.txt"))
   system2(python,args=c(file.path(DEXSEQ_SCRIPTS,"dexseq_count.py"),"-p","yes","-s","no",shQuote(flattened),shQuote(bam),shQuote(salida)))
 }
+``````
