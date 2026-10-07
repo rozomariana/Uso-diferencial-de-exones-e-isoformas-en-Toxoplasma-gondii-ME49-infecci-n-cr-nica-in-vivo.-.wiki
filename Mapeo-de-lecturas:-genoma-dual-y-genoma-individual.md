@@ -188,21 +188,119 @@ awk 'BEGIN{FS=OFS="\t"}
 nano stringtie.sh
 ````
 ````
-CODIGO:
+#!/bin/bash
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 8
+#SBATCH --mem=40G
+#SBATCH -t 2-00:00:00
+#SBATCH -o salida_stringtie.out
+#SBATCH -e error_stringtie.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
 
+module purge
+module load miniconda3/4.8.3
+source activate stringtie_env
+
+genomas="/home/mariana.rozor/data/toxo/genomas"
+archivos="/home/mariana.rozor/data/toxo/proyecto/archivos"
+
+gtf="${genomas}/toxo_limpio_stringtie.gtf"
+out="${archivos}/stringtie_isoformas"
+
+mkdir -p "${out}/gtf_individuales"
+
+# StringTie por muestra
+for trat in 28DPI 90DPI 120DPI; do
+
+    in="${archivos}/${trat}/mapeo_only_toxo/mapeo_final_toxo"
+
+    for bam in "${in}"/*Aligned.sortedByCoord.out.bam; do
+
+        muestra=$(basename "$bam" "_Aligned.sortedByCoord.out.bam")
+
+        stringtie "$bam" \
+            -G "$gtf" \
+            -p 8 \
+            -o "${out}/gtf_individuales/${muestra}.gtf"
+
+    done
+done
+
+# Lista de GTF
+ls "${out}/gtf_individuales/"*.gtf > "${out}/mergelist.txt"
+
+# Unir todos los transcritos
+stringtie --merge \
+    -G "$gtf" \
+    -p 8 \
+    -o "${out}/toxo_merge_final.gtf" \
+    "${out}/mergelist.txt"
+````
+
+### Nuevo archivo sin rRNA y tRNA
+
+````
+awk 'NR==FNR{e[$1]=1;next} {g="";r=""; if(match($9,/gene_id "([^"]+)"/,a)) g=a[1]; if(match($9,/ref_gene_id "([^"]+)"/,b)) r=b[1]; if(!(g in e) && !(r in e)) print}' genes_rRNA_tRNA.txt toxo_merge_final.gtf > toxo_merged_sin_rRNA_tRNA.gtf
+````
+
+### Mapeo 3 para obtener archivos adecuados para el análisis de isoformas (use toxo_merge_final.gtf)
+````
+nano mapeo3.sh
+````
+
+#!/bin/bash
+#SBATCH -p dev
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH -t 5-12:00:00
+#SBATCH --mem=45G
+#SBATCH -o salida_mapeo3_isoformas.out
+#SBATCH -e error_mapeo3_isoformas.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module purge
+module load star/2.7.10b
+dir="/home/mariana.rozor/data/toxo/proyecto/archivos"
+dir_index="/home/mariana.rozor/data/toxo/genomas/STAR_index_toxo_isoformas"
+
+for trat in 28DPI 90DPI 120DPI; do
+
+    dir_fastq="${dir}/${trat}/mapeo_only_toxo/toxo_fastq"
+    dir_out="${dir}/${trat}/mapeo3final_isoformas"
+
+    mkdir -p "$dir_out"
+
+    for r1 in "${dir_fastq}"/*_toxo_r1.fastq.gz; do
+
+        [ -f "$r1" ] || continue
+
+        prefix=$(basename "$r1" "_toxo_r1.fastq.gz")
+        r2="${dir_fastq}/${prefix}_toxo_r2.fastq.gz"
+
+        [ -f "$r2" ] || continue
+
+        STAR \
+            --runThreadN 8 \
+            --genomeDir "$dir_index" \
+            --readFilesIn "$r1" "$r2" \
+            --readFilesCommand zcat \
+            --outFileNamePrefix "${dir_out}/${prefix}_" \
+            --outSAMtype BAM SortedByCoordinate \
+            --quantMode TranscriptomeSAM \
+            --twopassMode Basic \
+            --outFilterScoreMinOverLread 0.3 \
+            --outFilterMatchNminOverLread 0.3 \
+            --outFilterMultimapNmax 1
+
+    done
+done
 
 
 ````
-
-### Mapeo 3 para obtener archivos adecuados para el análisis de isoformas
-
-````
-
-
-
-````
-
-
 ### CONTEOS RSEM PARA ISOFROMAS
 ``````
 
