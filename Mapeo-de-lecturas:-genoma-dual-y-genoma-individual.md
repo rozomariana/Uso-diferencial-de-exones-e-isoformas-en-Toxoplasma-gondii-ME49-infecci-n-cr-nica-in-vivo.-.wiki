@@ -120,6 +120,37 @@ MAPEO 2,.
 
 
 
+### Strigie
+````
+awk 'BEGIN{FS=OFS="\t"}
+/^#/ {print; next}
+($3=="transcript" || $3=="exon") && $9 ~ /gene_id "[^"]+"/ && $9 ~ /transcript_id "[^"]+"/ {
+    print
+}' toxo_limpio.gtf > toxo_limpio_stringtie.gtf
+````
+````
+nano stringtie.sh
+
+CODIGO:
+
+
+
+````
+
+### Mapeo 3 para obtener archivos adecuados para el análisis de isoformas
+
+````
+
+
+
+````
+
+
+#CONTEOS RSEM PARA ISOFROMAS
+````
+
+
+``````
 
 ## CONTEOS RSEM:
 mkdir -p ~/perl_rsem
