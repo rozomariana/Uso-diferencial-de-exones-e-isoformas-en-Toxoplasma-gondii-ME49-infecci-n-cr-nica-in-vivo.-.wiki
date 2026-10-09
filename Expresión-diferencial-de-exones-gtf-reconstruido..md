@@ -1,7 +1,7 @@
 `````
 rsync -avzm -e 'ssh -i mariana.rozor.pem -p 53841' \
 --include='*/' \
---include='*.bam' \
+--include='*Aligned.sortedByCoord.out.bam' \
 --exclude='*' \
 mariana.rozor@loginpub-hpc.urosario.edu.co:/home/mariana.rozor/data/toxo/proyecto/archivos/120DPI/mapeo3final_isoformas/ \
 /home/marianarozor/toxo_dexseq2/
@@ -11,26 +11,39 @@ mariana.rozor@loginpub-hpc.urosario.edu.co:/home/mariana.rozor/data/toxo/proyect
 ````
 rsync -avzm -e 'ssh -i mariana.rozor.pem -p 53841' \
 --include='*/' \
---include='*.bam' \
+--include='*Aligned.sortedByCoord.out.bam' \
 --exclude='*' \
 mariana.rozor@loginpub-hpc.urosario.edu.co:/home/mariana.rozor/data/toxo/proyecto/archivos/28DPI/mapeo3final_isoformas/ \
 /home/marianarozor/toxo_dexseq2/
 ````
 
+rsync -avzm -e 'ssh -i mariana.rozor.pem -p 53841' \
+--include='*/' \
+--include='*sin_rRNA_tRNA.gtf' \
+--exclude='*' \
+mariana.rozor@loginpub-hpc.urosario.edu.co:/home/mariana.rozor/data/toxo/proyecto/archivos/stringtie_isoformas/ \
+/home/marianarozor/toxo_dexseq2/
+
+
+
+
 ````
 cd /home/marianarozor/toxo_dexseq2
-mkdir -p conteos
+mkdir conteos
 ````
 
 ````
 library(Rsamtools)
-base <- "/home/marianarozor/toxo_dexseq2/"
-for (trat in c("28DPI","120DPI")) {
-  dir_bams <- file.path(base,trat,"mapeo_only_toxo","mapeo_final_toxo")
-  bams <- list.files(dir_bams,pattern="Aligned.sortedByCoord.out.bam$",full.names=TRUE)
-  for (bam in bams) {
-    out <- sub("Aligned.sortedByCoord.out.bam$","_namesorted",bam)
-    sortBam(bam,out,byQname=TRUE)
-  }
+base <- "/home/marianarozor/toxo_dexseq2"
+bams <- list.files(base,pattern="(28DPI|120DPI).*Aligned.sortedByCoord.out.bam$",full.names=TRUE)
+for(bam in bams){
+  out <- sub("Aligned.sortedByCoord.out.bam$","namesorted",bam)
+  sortBam(bam,out,byQname=TRUE)
 }
-
+python <- "/home/marianarozor/toxo_dexseq/venv/bin/python"
+DEXSEQ_SCRIPTS <- system.file("python_scripts",package="DEXSeq")
+gtf <- "/home/marianarozor/toxo_dexseq2/toxo_merged_sin_rRNA_tRNA.gtf"
+flattened <- "/home/marianarozor/toxo_dexseq2/toxo_merged_sin_rRNA_tRNA.flattened.gff"
+conteos <- "/home/marianarozor/toxo_dexseq2/conteos"
+dir.create(conteos,showWarnings=FALSE,recursive=TRUE)
+dir.create(figuras,showWarnings=FALSE,recursive=TRUE)
